@@ -1,42 +1,27 @@
-const http = require('http');
-const { readFileSync } = require('fs');
+const express = require('express');
+const path = require('path');
+const app = express();
 
-//get all files
-const homePage = readFileSync('./navbar-app/index.html');
-const homeStyles = readFileSync('./navbar-app/styles.css');
-const homeLogo = readFileSync('./navbar-app/logo.svg');
-const homeLogic = readFileSync('./navbar-app/browser-app.js');
+//app.get
+//app.post
+//app.put
+//app.all
+//app.use
+//app.listen
+//app.delete
 
-const server = http.createServer((req, res) => {
-    console.log('User hit the server');
-    
-    if (req.url === '/') {
-        res.writeHead(200, { 'Content-Type': 'text/html' });
-        res.write(homePage);
-        res.end();
-    }
-    else if (req.url === '/styles.css') {
-        res.writeHead(200, { 'Content-Type': 'text/css' });
-        res.write(homeStyles);
-        res.end();
-    }
-    else if (req.url === '/logo.svg') {
-        res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
-        res.write(homeLogo);
-        res.end();
-    }
-    else if (req.url === '/browser-app.js') {
-        res.writeHead(200, { 'Content-Type': 'text/javascript' });
-        res.write(homeLogic);
-        res.end();
-    }
-    else{
-        res.writeHead(404, { 'Content-Type': 'text/html' });
-        res.write('<h1>Page not found</h1>');
-        res.end();
-    }
+//setup static and
+app.use(express.static('./public'));
+
+
+app.get('/', (req, res) => {
+    res.sendFile(path.resolve(__dirname, './navbar-app/index.html'));
+});  
+
+app.all('*', (req, res) => {
+    res.status(404).send('<h1>Resource not found</h1>');
 });
 
-server.listen(5000, () => {
-    console.log('Server is listening on port 5000....');
+app.listen(5000, () => {
+    console.log('Server is listening on port 5000');
 });
