@@ -349,3 +349,11 @@ template {
 [hidden] {
   display: none;
 }
+
+input:invalid {
+  border: 2px solid red;
+}
+
+input:user-invalid {
+  background-color: #ffe6e6;
+}

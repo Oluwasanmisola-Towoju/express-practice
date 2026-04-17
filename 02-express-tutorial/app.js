@@ -1,32 +1,48 @@
 const express = require('express');
 const app = express();
-const morgan = require('morgan');
-const logger = require('./logger');
-const authorize = require('./authorize');
+let { people } = require('./data');
 
-//req => middleware => res
-const middleware = [logger, authorize];
+//static assests
+app.use(express.static('./methods-public'));
 
-app.use(middleware);
-app.use(morgan('tiny')); //third party middleware
+//parse form data
+app.use(express.urlencoded({ extended: false }));
 
-app.get('/', (req, res) => {
-    res.send('Home Page');
+//parse json
+app.use(express.json());    
+
+
+app.get('/api/people', (req, res) => { 
+    res.status(200).json({ success: true, data: people });
 });
 
-app.get('/about', (req, res) => {
-    res.send('About Page');
+app.post('/api/people', (req, res) => {
+    const { name } = req.body;
+    if (!name) {
+        return res.status(400).json({ success: false, msg: 'Please provide name value' });  
+    }
+    res.status(201).json({ success: true, person: name });
+});
+
+app.post('/login', (req, res) => {
+    const name = req.body.name;
+    if (!name) {
+        return res.status(400).json({ success: false, msg: 'Please provide name value' });      
+    }
+    if (name) {    
+        return res.status(200).send(`Welcome ${name}`);
+    }
+    console.log(req.body);
+    res.send('Post Login');
+});
+
+app.post('/api/people', (req, res) => {
+    const { name } = req.body;
+    if (!name) {
+        return res.status(400).json({ success: false, msg: 'Please provide name value' });
+    }   
+})
+
+app.listen(5000, () => {
+  console.log('Server is running on port 5000');
 }); 
-
-app.get('/api/products', (req, res) => {
-    res.send('Products Page');
-});
-
-app.get('/api/items', (req, res) => {
-    console.log(req.user);
-    res.send('Items Page');
-});
-
-app.listen (5000, () => {
-    console.log('Server is listening on port 5000...'); 
-});
